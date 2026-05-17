@@ -42,6 +42,37 @@ The viewer uses `*_tilt_corrected.glb` variants. The original GLB files are kept
 
 Open `outputs/generated_game_assets/gallery.html` through the viewer service to orbit the scene, switch focus targets, and inspect the final layout.
 
+## 🌍 Blender 360 Town World
+
+The generated assets can also be arranged into a Blender 5.1.1 world:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\generate-solarpunk-town-world.ps1 -Blender "$env:LOCALAPPDATA\Microsoft\WindowsApps\blender-launcher.exe"
+```
+
+This creates:
+
+```text
+outputs/generated_game_assets/workfiles/solarpunk_town_360.blend
+```
+
+The scene uses the panorama image as a 360-degree backdrop, places the `models/tilt_corrected` GLB facilities at varied scales, omits the unwanted turret asset, and uses a large central solar-tree facility as the town centerpiece.
+
+Ground material assets:
+
+```text
+outputs/generated_game_assets/images/textures/solarpunk_ground_texture.png
+outputs/generated_game_assets/images/textures/solarpunk_ground_normal.png
+```
+
+The albedo texture is loaded as sRGB. The normal map is loaded as `Non-Color` and connected through a Blender Normal Map node.
+
+Blender notes:
+
+- Microsoft Store Blender may be installed under `C:\Program Files\WindowsApps\...`, where direct `blender.exe` execution can fail with `Access is denied`. Use the Windows app execution alias `blender-launcher.exe`.
+- GLB imports often contain `EMPTY` helper nodes. The generator bakes transforms into the mesh objects and removes helper nodes so viewport axes/relationship lines do not clutter the scene.
+- Avoid adding extra low-poly placeholder props unless they are explicitly requested; keep the world based on the generated Pixal3D facility models.
+
 ## 🚀 Quick Start
 
 ### 1. Prerequisites

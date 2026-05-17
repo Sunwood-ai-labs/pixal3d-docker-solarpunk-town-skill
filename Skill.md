@@ -6,6 +6,7 @@ description: Generate 3D GLB models from input images with the Pixal3D Docker wo
 # Pixal3D Image-to-3D
 
 Use this skill to turn an image into a GLB model with the local Pixal3D Docker setup in this repository.
+Also use it when arranging the generated assets into the Blender solarpunk town world under `outputs/generated_game_assets/workfiles/`.
 
 ## Repository Assumptions
 
@@ -94,6 +95,46 @@ Use the app for manual previews, but prefer the CLI workflow for repeatable asse
 - Preserve the original output GLB. If applying post-processing such as tilt correction, create a new file such as `*_tilt_corrected.glb`.
 - If using the existing town viewer, update `outputs/generated_game_assets/gallery.html` only when adding the model to the scene is part of the user request.
 - For tilt-correction of the existing asset set, inspect and use `scripts/apply_tilt_correction.py`; it depends on an external `auto_tilt_correct_glb.py` tool in the user's Downloads folder by default.
+
+## Blender Solarpunk Town World
+
+The Blender world generator lives at:
+
+```text
+scripts/generate_solarpunk_town_world.py
+scripts/generate-solarpunk-town-world.ps1
+```
+
+It consumes:
+
+```text
+outputs/generated_game_assets/images/panorama/field_panorama.png
+outputs/generated_game_assets/images/textures/solarpunk_ground_texture.png
+outputs/generated_game_assets/images/textures/solarpunk_ground_normal.png
+outputs/generated_game_assets/models/tilt_corrected/*.glb
+```
+
+Run it on this Windows setup with the Microsoft Store Blender launcher:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\generate-solarpunk-town-world.ps1 -Blender "$env:LOCALAPPDATA\Microsoft\WindowsApps\blender-launcher.exe"
+```
+
+The output is:
+
+```text
+outputs/generated_game_assets/workfiles/solarpunk_town_360.blend
+```
+
+Notes learned from this build:
+
+- Microsoft Store Blender 5.1.1 is installed under `C:\Program Files\WindowsApps\BlenderFoundation.Blender_5.1.1.0_x64__ppwjx1n5r4v9t\Blender\blender.exe`, but direct execution can fail with `Access is denied`. Use `blender-launcher.exe`.
+- The Store launcher may ignore or mishandle `--python <script>` in some contexts. The PowerShell wrapper uses `--python-expr` to execute the script reliably.
+- GLB imports create `EMPTY` parent/helper nodes and relationship lines that look like visible axes in the viewport. After placing each model, bake the transform into mesh world matrices and remove non-mesh imported objects plus the temporary root.
+- Do not add extra low-poly placeholder props unless the user explicitly asks. The town should be built from the generated `tilt_corrected` facility models, plus only necessary scene elements like terrain, camera, light, and panorama backdrop.
+- Vary scales by facility type. The current layout uses a large central `solar_tree` as the town solar facility and omits the `energy_turret` because it was visually unwanted.
+- Generated ground textures belong under `outputs/generated_game_assets/images/textures/`. Use the albedo texture as sRGB and the normal map as `Non-Color`, connected through a Blender Normal Map node.
+- Keep panorama imagery both as the World environment texture and as an inward-facing sphere if the user wants a visible 360-degree backdrop in viewport inspection.
 
 ## Troubleshooting
 

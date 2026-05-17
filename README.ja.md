@@ -38,6 +38,37 @@
 
 ビューアでは `*_tilt_corrected.glb` を参照しています。元のGLBは比較・戻し用にそのまま残しています。
 
+## 🌍 Blender 360度ワールド
+
+生成済みアセットは Blender 5.1.1 の町ワールドにも配置できます。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\generate-solarpunk-town-world.ps1 -Blender "$env:LOCALAPPDATA\Microsoft\WindowsApps\blender-launcher.exe"
+```
+
+出力先:
+
+```text
+outputs/generated_game_assets/workfiles/solarpunk_town_360.blend
+```
+
+このシーンでは、パノラマ画像を360度背景として使い、`models/tilt_corrected` のGLB施設を施設ごとにスケール差を付けて配置します。不要になったタレットは配置せず、中央には大きなソーラーツリー施設を置いて町の中心にしています。
+
+地面テクスチャ:
+
+```text
+outputs/generated_game_assets/images/textures/solarpunk_ground_texture.png
+outputs/generated_game_assets/images/textures/solarpunk_ground_normal.png
+```
+
+albedo は sRGB、normal map は `Non-Color` として読み込み、Blender の Normal Map ノード経由で地面マテリアルへ接続します。
+
+Blender運用メモ:
+
+- Microsoft Store版 Blender は `C:\Program Files\WindowsApps\...` に入ることがありますが、直接 `blender.exe` を実行すると `Access is denied` になる場合があります。`$env:LOCALAPPDATA\Microsoft\WindowsApps\blender-launcher.exe` を使ってください。
+- GLB読み込み時に `EMPTY` の親ノードや補助線が入り、ビューポート上で軸のように見えることがあります。生成スクリプトでは配置後に変換をメッシュへ焼き込み、補助ノードを削除しています。
+- ユーザーが明示しない限り、追加のローポリ風プレースホルダーは入れません。町は生成済みPixal3D施設モデルを中心に構成します。
+
 ## 🚀 起動方法
 
 ### 1. 前提

@@ -1,0 +1,2 @@
+outputs/generated_game_assets/workfiles/solarpunk_town_360.blend filter=lfs diff=lfs merge=lfs -text
+outputs/generated_game_assets/images/textures/*.png filter=lfs diff=lfs merge=lfs -text
